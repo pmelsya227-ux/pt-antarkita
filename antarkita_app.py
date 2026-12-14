@@ -414,3 +414,29 @@ st.markdown(
     '</div>',
     unsafe_allow_html=True
 )
+# ---------- BACKUP & RESTORE DATA (CSV) ----------
+st.sidebar.markdown("---")
+with st.sidebar.expander("💾 Simpan / Muat Data (CSV)"):
+    # 1. Unduh Data Pengiriman
+    df_ship = shipment_dataframe()
+    if not df_ship.empty:
+        csv_ship = df_ship.to_csv(index=False).encode("utf-8")
+        st.download_button(
+            label="📥 Unduh Data Pengiriman",
+            data=csv_ship,
+            file_name="data_pengiriman_antarkita.csv",
+            mime="text/csv",
+            use_container_width=True
+        )
+    else:
+        st.caption("Belum ada data pengiriman.")
+
+    # 2. Unggah Data Pengiriman
+    up_ship = st.file_uploader("📤 Unggah CSV Pengiriman", type=["csv"], key="up_ship")
+    if up_ship is not None:
+        df_loaded = pd.read_csv(up_ship)
+        # Ubah kolom Tanggal kembali ke format date Python agar tidak error di Dashboard
+        df_loaded["Tanggal"] = pd.to_datetime(df_loaded["Tanggal"]).dt.date
+        st.session_state.shipments = df_loaded.to_dict(orient="records")
+        st.success("Data pengiriman dipulihkan!")
+        st.rerun()
